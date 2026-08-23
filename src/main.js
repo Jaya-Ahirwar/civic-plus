@@ -1,13 +1,16 @@
 import './style.css'
 
-document.querySelector('#app').innerHTML = `
+
+
+function showUserInterface() {
+  document.querySelector('#app').innerHTML = `
   <div class="app">
 
     <nav class="navbar">
       <div class="brand">
         <div class="brand-icon">CP</div>
         <div>
-          <h2>CivicPulse</h2>
+          <h2>CivicPlus</h2>
           <span>AI-powered civic reporting</span>
         </div>
       </div>
@@ -16,15 +19,21 @@ document.querySelector('#app').innerHTML = `
         <a href="#home">Home</a>
         <a href="#report">Report Issue</a>
         <a href="#track">Track Complaint</a>
+
       </div>
+      
+      <button class="theme-toggle"
+      id="themeToggle" aria-label="Toggle"
+      theme">
+      🌙
+      </button>
     </nav>
 
     <main>
 
       <section class="hero" id="home">
         <div class="hero-content">
-          <span class="badge">AI FOR SMARTER CITIES</span>
-
+          
           <h1>
             Report civic issues.<br>
             <span>Make your city better.</span>
@@ -32,7 +41,7 @@ document.querySelector('#app').innerHTML = `
 
           <p>
             Report potholes, garbage, broken streetlights and other
-            civic problems. CivicPulse uses AI to understand and
+            civic problems. CivicPlus uses AI to understand and
             prioritize complaints.
           </p>
 
@@ -119,6 +128,38 @@ document.querySelector('#app').innerHTML = `
             <textarea id="description" placeholder="Describe the problem..."></textarea>
           </div>
 
+          <div class="complaint-media">
+    <label>Complaint Photo</label>
+
+    <input
+        type="file"
+        id="complaintImage"
+        accept="image/*"
+    />
+
+    <div id="imagePreview" class="image-preview"></div>
+</div>
+
+<div class="complaint-location">
+    <label>Complaint Location</label>
+
+    <button type="button" class="secondary-btn" id="useLocationBtn">
+        📍 Use My Location
+    </button>
+
+    <p id="locationStatus">Location not selected</p>
+
+    <iframe
+        id="complaintMap"
+        class="complaint-map"
+        title="Complaint Location Map"
+        loading="lazy">
+    </iframe>
+
+    <input type="hidden" id="latitude">
+    <input type="hidden" id="longitude">
+</div>
+
           <button class="primary-btn full-btn" id="submitComplaint">
             Analyze & Submit Complaint
           </button>
@@ -145,31 +186,129 @@ document.querySelector('#app').innerHTML = `
     </main>
 
     <footer>
-      <strong>CivicPulse AI</strong>
+      <strong>CivicPlus AI</strong>
       <span>Technology for cleaner, safer and smarter cities.</span>
     </footer>
 
   </div>
 `
 
-document.querySelector('#submitComplaint').addEventListener('click', () => {
-  const issue = document.querySelector('#issueType').value
-  const location = document.querySelector('#location').value
-  const description = document.querySelector('#description').value
-  const result = document.querySelector('#result')
+  document.querySelector('#submitComplaint').addEventListener('click', async () => {
+    const issue = document.querySelector('#issueType').value
+    const location = document.querySelector('#location').value
+    const description = document.querySelector('#description').value
+    const result = document.querySelector('#result')
 
-  if (issue === 'Select an issue' || !location || !description) {
-    result.innerHTML = `
+    if (issue === 'Select an issue' || !location || !description) {
+      result.innerHTML = `
       <div class="error">
         Please fill all the fields before submitting.
       </div>
     `
-    return
-  }
+      return
+    }
 
-  const complaintId = 'CP-' + Math.floor(100000 + Math.random() * 900000)
+    const complaintId = 'CP-' + Math.floor(100000 + Math.random() * 900000)
+    const departmentMap = {
+      "Pothole / Road Damage": "ROAD",
+      "Road": "ROAD",
+      "Broken Street Light": "ELECTRICITY",
+      "Electricity": "ELECTRICITY",
+      "Water Leakage": "WATER",
+      "Drainage Problem": "WATER",
+      "Water Supply": "WATER",
+      "Garbage": "SANITATION",
+      "Sanitation": "SANITATION"
+    };
+    const issueKey = issue.trim();
 
-  result.innerHTML = `
+    console.log("ISSUE KEY:", JSON.stringify(issueKey));
+    console.log("MAP KEYS:", Object.keys(departmentMap).map(k => JSON.stringify(k)));
+    console.log(
+      "MATCH:",
+      Object.prototype.hasOwnProperty.call(departmentMap, issueKey)
+    );
+    console.log("ISSUE VALUE:", JSON.stringify(issue));
+    console.log("ISSUE KEY:", JSON.stringify(issueKey));
+
+
+    const department = departmentMap[issueKey];
+
+    if (!department) {
+      console.error("Department not found for issue:", issue);
+      result.innerHTML = '<div class="error">Department mapping not found for: ${issueKey}</div>';
+      return;
+    }
+
+
+
+    const photoInput = document.querySelector('#complaintImage');
+
+    let photo = "";
+
+    if (photoInput && photoInput.files && photoInput.files.length > 0) {
+      const photoFile = photoInput.files[0];
+
+      photo = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          resolve(reader.result);
+        };
+
+        reader.onerror = () => {
+          reject(reader.error);
+        };
+
+        reader.readAsDataURL(photoFile);
+      });
+
+    }
+
+    const latitude = parseFloat(latitudeInput.value) || null;
+    const longitude = parseFloat(longitudeInput.value) || null;
+
+    console.log("LATITUDE:", latitude);
+    console.log("LONGITUDE:", longitude);
+    console.log("LOCATION:", location);
+    console.log("DEPARTMENT:", department);
+
+
+    const complaint = {
+      id: complaintId,
+      title: issue,
+      category: issue,
+      description: description,
+      location: location,
+      priority: "High",
+      status: "Pending",
+      department: department,
+      longitude: longitude,
+      latitude: latitude,
+      photo: photo,
+      createdAt: new Date().toISOString()
+    };
+    const existingComplaints =
+      JSON.parse(localStorage.getItem("civicComplaints") || "[]");
+
+    // Remove old large photos from previously saved complaints
+    const cleanedComplaints = existingComplaints.map(c => ({
+      ...c,
+      photo: null
+    }));
+
+    // Save new complaint without large Base64 photo
+    cleanedComplaints.push({
+      ...complaint,
+      photo: null
+    });
+
+    localStorage.setItem(
+      "civicComplaints",
+      JSON.stringify(cleanedComplaints)
+    );
+
+    result.innerHTML = `
     <div class="success">
       <strong>Complaint submitted successfully!</strong>
       <p>Complaint ID: <b>${complaintId}</b></p>
@@ -177,18 +316,18 @@ document.querySelector('#submitComplaint').addEventListener('click', () => {
       <p>Priority: <b>High</b></p>
     </div>
   `
-})
+  })
 
-document.querySelector('#trackBtn').addEventListener('click', () => {
-  const id = document.querySelector('#complaintId').value
-  const result = document.querySelector('#trackResult')
+  document.querySelector('#trackBtn').addEventListener('click', () => {
+    const id = document.querySelector('#complaintId').value
+    const result = document.querySelector('#trackResult')
 
-  if (!id) {
-    result.innerHTML = `<div class="error">Please enter a Complaint ID.</div>`
-    return
-  }
+    if (!id) {
+      result.innerHTML = `<div class="error">Please enter a Complaint ID.</div>`
+      return
+    }
 
-  result.innerHTML = `
+    result.innerHTML = `
     <div class="status-card">
       <h3>Complaint ${id}</h3>
       <div class="status-line">
@@ -199,4 +338,99 @@ document.querySelector('#trackBtn').addEventListener('click', () => {
       </div>
     </div>
   `
-})
+  })
+
+  const themeToggle = document.querySelector("#themeToggle");
+
+  themeToggle.addEventListener("click", () => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+    if (isDark) {
+      document.documentElement.removeAttribute("data-theme");
+      themeToggle.textContent = "🌙";
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeToggle.textContent = "☀️";
+    }
+  });
+  const authorityBtn = document.querySelector("#authorityBtn");
+
+  if (authorityBtn) {
+    authorityBtn.addEventListener("click", showAuthorityDashboard);
+  }
+}
+showUserInterface();
+// ===============================
+// IMAGE PREVIEW
+// ===============================
+
+const complaintImage = document.querySelector("#complaintImage");
+const imagePreview = document.querySelector("#imagePreview");
+
+if (complaintImage) {
+  complaintImage.addEventListener("change", () => {
+    const file = complaintImage.files[0];
+
+    if (!file) {
+      imagePreview.innerHTML = "";
+      return;
+    }
+
+    const imageURL = URL.createObjectURL(file);
+
+    imagePreview.innerHTML = `
+      <img
+        src="${imageURL}"
+        alt="Complaint Photo"
+        style="max-width: 300px; margin-top: 10px; border-radius: 12px;"
+      >
+    `;
+  });
+}
+
+
+// ===============================
+// LOCATION + MAP
+// ===============================
+
+const useLocationBtn = document.querySelector("#useLocationBtn");
+const locationStatus = document.querySelector("#locationStatus");
+const complaintMap = document.querySelector("#complaintMap");
+const latitudeInput = document.querySelector("#latitude");
+const longitudeInput = document.querySelector("#longitude");
+
+if (useLocationBtn) {
+  useLocationBtn.addEventListener("click", () => {
+
+    if (!navigator.geolocation) {
+      locationStatus.textContent =
+        "Location is not supported by this browser.";
+      return;
+    }
+
+    locationStatus.textContent = "Getting your location...";
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        latitudeInput.value = lat;
+        longitudeInput.value = lng;
+
+        locationStatus.textContent =
+          `Location selected: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+        // Open location on OpenStreetMap
+        complaintMap.src =
+          `https://www.openstreetmap.org/export/embed.html?bbox=${lng - 0.01}%2C${lat - 0.01}%2C${lng + 0.01}%2C${lat + 0.01}&layer=mapnik&marker=${lat}%2C${lng}`;
+      },
+
+      () => {
+        locationStatus.textContent =
+          "Unable to get location. Please allow location permission.";
+      }
+    );
+  });
+}

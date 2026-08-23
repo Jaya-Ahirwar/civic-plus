@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CivicPlus - Authority Login</title>
+
+    <link rel="stylesheet" href="/src/style.css">
+
+    <script>
+        const savedTheme =
+            localStorage.getItem("civicTheme") || "light";
+
+        document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme
+        );
+    </script>
+</head>
+
+<body>
+
+    <div id="app">
+
+        <main class="authority-login-page">
+
+            <div class="authority-login-container">
+
+                <!-- BRAND -->
+
+                <div class="authority-login-brand">
+
+                    <div class="brand-icon">
+                        CP
+                    </div>
+
+                    <h1>CivicPlus</h1>
+
+                    <p>Authority Portal</p>
+
+                </div>
+
+
+                <!-- LOGIN CARD -->
+
+                <div class="authority-login-card">
+
+                    <h2>Authority Login</h2>
+
+                    <p class="login-subtitle">
+                        Sign in to manage and resolve civic complaints.
+                    </p>
+
+
+                    <!-- IMPORTANT:
+                         Existing IDs are kept exactly the same
+                         so authority-login.js keeps working.
+                    -->
+
+                    <form id="authorityLoginForm" class="authority-login-form">
+
+                        <div class="form-group">
+
+                            <label for="authorityEmail">
+                                Official Email
+                            </label>
+
+                            <input type="email" id="authorityEmail" placeholder="Enter your official email" required>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="authorityPassword">
+                                Password
+                            </label>
+
+                            <input type="password" id="authorityPassword" placeholder="Enter your password" required>
+
+                        </div>
+
+
+                        <button type="submit" class="authority-login-btn">
+                            Login
+                        </button>
+
+
+                        <p id="loginError" class="error" style="display: none;"></p>
+
+                    </form>
+
+
+                    <!-- THEME BUTTON -->
+
+                    <div class="authority-theme-row">
+
+                        <button type="button" id="authorityThemeBtn" class="authority-theme-btn">
+                            ☀️ / 🌙 Theme
+                        </button>
+
+                    </div>
+
+
+                    <!-- BACK TO USER SIDE -->
+
+                    <a href="/" class="authority-back-link">
+                        ← Back to CivicPlus
+                    </a>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- THEME LOGIC -->
+
+    <script>
+        const authorityThemeBtn =
+            document.querySelector("#authorityThemeBtn");
+
+        authorityThemeBtn.addEventListener("click", () => {
+
+            const currentTheme =
+                document.documentElement.getAttribute("data-theme");
+
+            const newTheme =
+                currentTheme === "dark"
+                    ? "light"
+                    : "dark";
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                newTheme
+            );
+
+            localStorage.setItem(
+                "civicTheme",
+                newTheme
+            );
+
+        });
+    </script>
+
+
+    <!-- EXISTING AUTHENTICATION LOGIC -->
+
+    <script type="module" src="/src/authority-login.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>CivicPulse - Authority Dashboard</title>
+
+    <link rel="stylesheet" href="/src/style.css" />
+
+
+</head>
+
+<body>
+
+    <div id="app">
+
+        <div class="authority-page">
+
+            <header class="authority-header">
+
+                <div>
+                    <h1>Authority Dashboard</h1>
+                    <p>Manage and resolve civic complaints</p>
+                </div>
+
+                <div class="authority-header-actions">
+
+                    <button id="authorityThemeBtn" class="authority-theme-btn">
+                        🌙 Dark
+                    </button>
+
+
+
+                </div>
+            </header>
+
+
+            <section class="authority-stats">
+
+                <div class="stat-card">
+                    <h3>Total Complaints</h3>
+                    <p id="totalComplaints">0</p>
+                </div>
+                <div class="authority-header-actions">
+
+                    <button id="authorityThemeBtn" class="authority-theme-btn">
+                        🌙 Dark
+                    </button>
+
+                    <button id="userViewBtn" class="user-view-btn">
+                        User View
+                    </button>
+
+                    <button id="authorityLogoutBtn">
+                        Logout
+                    </button>
+
+                </div>
+
+                <div class="stat-card">
+                    <h3>Pending</h3>
+                    <p id="pendingComplaints">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>In Progress</h3>
+                    <p id="inProgressComplaints">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Resolved</h3>
+                    <p id="resolvedComplaints">0</p>
+                </div>
+
+            </section>
+
+
+            <section class="complaints-section">
+
+                <h2>Complaints</h2>
+
+                <div id="complaintsList"></div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+    <script type="module">
+
+        const authoritySession =
+            sessionStorage.getItem("authoritySession");
+
+        if (!authoritySession) {
+
+            window.location.href = "/authority-login.html";
+
+        } else {
+
+            const session = JSON.parse(authoritySession);
+
+            if (
+                !session.authorityId ||
+                !session.department
+            ) {
+                sessionStorage.removeItem("authoritySession");
+                window.location.href = "/authority-login.html";
+            } else {
+
+                const { showAuthorityDashboard } =
+                    await import("/src/authority.js");
+
+                showAuthorityDashboard();
+                /* AUTHORITY THEME */
+
+                const themeBtn = document.createElement("button");
+
+                themeBtn.id = "authorityThemeBtn";
+                themeBtn.className = "authority-theme-btn";
+
+                const currentTheme =
+                    localStorage.getItem("theme") || "light";
+
+                document.documentElement.setAttribute(
+                    "data-theme",
+                    currentTheme
+                );
+
+                themeBtn.textContent =
+                    currentTheme === "dark"
+                        ? "☀️ Light"
+                        : "🌙 Dark";
+
+
+                const userViewBtn =
+                    document.getElementById("userViewBtn");
+
+                if (userViewBtn) {
+                    userViewBtn.parentElement.insertBefore(
+                        themeBtn,
+                        userViewBtn
+                    );
+                }
+
+
+                themeBtn.addEventListener("click", () => {
+
+                    const current =
+                        document.documentElement.getAttribute("data-theme");
+
+                    const newTheme =
+                        current === "dark"
+                            ? "light"
+                            : "dark";
+
+                    document.documentElement.setAttribute(
+                        "data-theme",
+                        newTheme
+                    );
+
+                    localStorage.setItem(
+                        "theme",
+                        newTheme
+                    );
+
+                    themeBtn.textContent =
+                        newTheme === "dark"
+                            ? "☀️ Light"
+                            : "🌙 Dark";
+                });
+            }
+        }
+        const themeBtn = document.getElementById("authorityThemeBtn");
+
+        const savedTheme = localStorage.getItem("theme") || "light";
+
+        document.documentElement.setAttribute(
+            "data-theme",
+            savedTheme
+        );
+
+        themeBtn.textContent =
+            savedTheme === "dark" ? "☀️ Light" : "🌙 Dark";
+
+        themeBtn.addEventListener("click", () => {
+
+            const currentTheme =
+                document.documentElement.getAttribute("data-theme");
+
+            const newTheme =
+                currentTheme === "dark" ? "light" : "dark";
+
+            document.documentElement.setAttribute(
+                "data-theme",
+                newTheme
+            );
+
+            localStorage.setItem("theme", newTheme);
+
+            themeBtn.textContent =
+                newTheme === "dark" ? "☀️ Light" : "🌙 Dark";
+        });
+
+    </script>
+
+</body>
+
+</html>
